@@ -24,8 +24,7 @@ public class MissionService {
     private final VaisseauRepository vaisseaux;
     private final PersonnageRepository personnages;
 
-    public MissionService(MissionRepository missions, PlaneteRepository planetes,
-                          VaisseauRepository vaisseaux, PersonnageRepository personnages) {
+    public MissionService(MissionRepository missions, PlaneteRepository planetes, VaisseauRepository vaisseaux, PersonnageRepository personnages) {
         this.missions = missions;
         this.planetes = planetes;
         this.vaisseaux = vaisseaux;
@@ -51,5 +50,13 @@ public class MissionService {
 
         int id = missions.findAll().size() + 1;
         return missions.save(new Mission(id, nom, planete, vaisseau, equipage));
+    }
+
+    public Mission trouverMission(int id) {
+        return missions.findById(id).orElseThrow(() -> new RessourceIntrouvableException("mission", id));
+    }
+
+    public List<Mission> listerMissions() {
+        return missions.findAll();
     }
 }
