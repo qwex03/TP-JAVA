@@ -2,6 +2,7 @@ package com.supdevinci.rebelalliancemissionplanner.model;
 
 import java.util.List;
 
+// Les règles métier (R1, R2, R3) sont vérifiées par MissionService.
 public record Mission(int id, String nom, Planete targPlanete, Vaisseau vaisseau, List<Personnage> equipage) {
 
     public Mission {
@@ -12,8 +13,5 @@ public record Mission(int id, String nom, Planete targPlanete, Vaisseau vaisseau
             throw new IllegalArgumentException("Le vaisseau de la mission " + id + " est obligatoire");
         }
         equipage = equipage == null ? List.of() : List.copyOf(equipage);
-        if (equipage.size() > vaisseau.capacitePassagers() + 1) {
-            throw new IllegalArgumentException("L'équipage (" + equipage.size() + ") dépasse la capacité du vaisseau (" + vaisseau.capacitePassagers() + ")");
-        }
     }
 }
