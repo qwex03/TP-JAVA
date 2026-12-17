@@ -39,6 +39,11 @@ Question 1 (Où vit chaque règle ?) : Les règles vivent dans le service métie
  
 Question 2 : Idéalement le repository, parce que c'est lui qui gère le stockage et garantit l'unicité des ids. Le faire dans le service avec size() + 1 est simple au jour 1 et risque de créer des doublons dès qu'on pourra supprimer des missions.
 
+Question de conception TP2 A : Ce changement est rétrocompatible. Les clients existants lisent response.missions, et ce champ ne change pas. Les nouveaux champs sont simplement ignorés par ceux qui ne s'en servent pas.
+
+Avec un tableau JSON nu ([ {...}, {...} ]), il n'y aurait aucune place pour ces métadonnées. Il faudrait alors :
+
+soit changer la structure de la réponse (tableau → objet). C'est un breaking change : tous les clients qui font response.forEach(...) ou response[0] cassent ;
 
 ## Routes de l'API
 
