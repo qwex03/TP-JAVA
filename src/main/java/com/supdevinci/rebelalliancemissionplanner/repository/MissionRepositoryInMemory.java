@@ -30,12 +30,7 @@ public class MissionRepositoryInMemory implements MissionRepository {
                     new Vaisseau(17, "Rebel transport", 90),
                     List.of(new Personnage(5, "Leia Organa"),
                             new Personnage(9, "Biggs Darklighter"),
-                            new Personnage(19, "Jek Tono Porkins"))),
-            new Mission(4, "Infiltration de la station",
-                    new Planete(3, "Yavin IV"),
-                    new Vaisseau(9, "Death Star", 843342),
-                    List.of(new Personnage(25, "Lando Calrissian"),
-                            new Personnage(31, "Nien Nunb")))));
+                            new Personnage(19, "Jek Tono Porkins")))));
 
     @Override
     public List<Mission> findAll() {

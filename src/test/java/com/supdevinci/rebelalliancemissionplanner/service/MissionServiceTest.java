@@ -31,11 +31,11 @@ class MissionServiceTest {
 
     @Test
     void creerMission_ok() {
-        Mission mission = service.creerMission("Sauver Leia", 1, 10, List.of(14));
+        Mission mission = service.creerMission("Sauver Leia", 1, 9, List.of(14));
 
         assertEquals("Sauver Leia", mission.nom());
         assertEquals(mission, service.trouverMission(mission.id()));
-        assertEquals(1, service.listerMissions().size());
+        assertEquals(4, service.listerMissions().size());
     }
 
     @Test
@@ -64,9 +64,17 @@ class MissionServiceTest {
 
     @Test
     void vaisseauDejaEngage() {
-        service.creerMission("Première", 1, 10, List.of(14));
+        service.creerMission("Première", 1, 9, List.of(14));
 
         assertThrows(VaisseauDejaEngageException.class,
-                () -> service.creerMission("Seconde", 1, 10, List.of(1)));
+                () -> service.creerMission("Seconde", 1, 9, List.of(1)));
+    }
+
+    @Test
+    void equipageCapaciteMax() {
+        service.supprimerMission(2);
+        Mission mission = service.creerMission("Attaque", 1, 12, List.of(1));
+ 
+        assertEquals(1, mission.equipage().size());
     }
 }

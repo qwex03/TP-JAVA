@@ -5,10 +5,12 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.supdevinci.rebelalliancemissionplanner.dto.PlaneteListeDto;
+import com.supdevinci.rebelalliancemissionplanner.dto.PlaneteDto;
 import com.supdevinci.rebelalliancemissionplanner.model.Planete;
 import com.supdevinci.rebelalliancemissionplanner.service.PlaneteService;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 @RestController
@@ -23,13 +25,17 @@ public class PlaneteController {
     }
     
     @GetMapping
-    public PlaneteListeDto lister() {
-        return new PlaneteListeDto(service.listerPlanetes());
+    public PlaneteDto.Liste lister() {
+        List<PlaneteDto> planetes = new ArrayList<>();
+        for (Planete planete : service.listerPlanetes()) {
+            planetes.add(PlaneteDto.from(planete));
+        }
+        return new PlaneteDto.Liste(planetes);
     }
 
     @GetMapping("/{id}")
-    public Optional<Planete> detail(@PathVariable Integer id) {
-        return service.trouverPlanete(id);
+    public Optional<PlaneteDto> detail(@PathVariable Integer id) {
+        return service.trouverPlanete(id).map(PlaneteDto::from);
     }
 
 }

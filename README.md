@@ -33,6 +33,13 @@ Les identifiants sont ceux de [SWAPI](https://swapi.dev). Les implémentations s
 
 Tout le reste (missions, règles métier, API, persistance, client SWAPI) est à écrire.
 
+## Réponses aux Questions
+
+Question 1 (Où vit chaque règle ?) : Les règles vivent dans le service métier de la mission. C'est lui qui gère la logique des règles métier. On peut mettre les règles de base d'un nom non null dans le model par exemple
+ 
+Question 2 : Idéalement le repository, parce que c'est lui qui gère le stockage et garantit l'unicité des ids. Le faire dans le service avec size() + 1 est simple au jour 1 et risque de créer des doublons dès qu'on pourra supprimer des missions.
+
+
 ## Routes de l'API
 
 Toutes les routes sont préfixées par `/api` et échangent du JSON. Par défaut, le serveur écoute sur `http://localhost:8080`.

@@ -5,10 +5,12 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.supdevinci.rebelalliancemissionplanner.dto.PersonnageListeDto;
+import com.supdevinci.rebelalliancemissionplanner.dto.PersonnageDto;
 import com.supdevinci.rebelalliancemissionplanner.model.Personnage;
 import com.supdevinci.rebelalliancemissionplanner.service.PersonnageService;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 @RestController
@@ -23,13 +25,17 @@ public class PersonnageController {
     }
     
     @GetMapping
-    public PersonnageListeDto lister() {
-        return new PersonnageListeDto(service.listerPersonnages());
+    public PersonnageDto.Liste lister() {
+        List<PersonnageDto> personnages = new ArrayList<>();
+        for (Personnage personnage : service.listerPersonnages()) {
+            personnages.add(PersonnageDto.from(personnage));
+        }
+        return new PersonnageDto.Liste(personnages);
     }
 
     @GetMapping("/{id}")
-    public Optional<Personnage> detail(@PathVariable Integer id) {
-        return service.trouverPersonnage(id);
+    public Optional<PersonnageDto> detail(@PathVariable Integer id) {
+        return service.trouverPersonnage(id).map(PersonnageDto::from);
     }
 
 }

@@ -1,5 +1,6 @@
 package com.supdevinci.rebelalliancemissionplanner.service;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import com.supdevinci.rebelalliancemissionplanner.exception.EquipageTropNombreuxException;
@@ -34,10 +35,11 @@ public class MissionService {
     public Mission creerMission(String nom, int planeteId, int vaisseauId, List<Integer> equipageIds) {
         Planete planete = planetes.findById(planeteId).orElseThrow(() -> new RessourceIntrouvableException("planète", planeteId));
         Vaisseau vaisseau = vaisseaux.findById(vaisseauId).orElseThrow(() -> new RessourceIntrouvableException("vaisseau", vaisseauId));
-        List<Personnage> equipage = equipageIds.stream()
-                .map(id -> personnages.findById(id)
-                        .orElseThrow(() -> new RessourceIntrouvableException("personnage", id)))
-                .toList();
+        List<Personnage> equipage = new ArrayList<>();
+        for (int personnageId : equipageIds) {
+            equipage.add(personnages.findById(personnageId)
+                    .orElseThrow(() -> new RessourceIntrouvableException("personnage", personnageId)));
+        }
         if (equipage.size() > vaisseau.capacitePassagers() + 1) {
             throw new EquipageTropNombreuxException(vaisseau, equipage.size());
         }
