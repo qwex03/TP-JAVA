@@ -71,6 +71,18 @@ class MissionServiceTest {
     }
 
     @Test
+    void missionTermineeLibereLeVaisseau() {
+        assertThrows(VaisseauDejaEngageException.class,
+                () -> service.creerMission("Avant", 1, 10, List.of(14)));
+
+        service.terminerMission(1);
+        Mission mission = service.creerMission("Après", 1, 10, List.of(14));
+
+        assertEquals(10, mission.vaisseau().id());
+        assertEquals(false, mission.terminee());
+    }
+
+    @Test
     void equipageCapaciteMax() {
         service.supprimerMission(2);
         Mission mission = service.creerMission("Attaque", 1, 12, List.of(1));

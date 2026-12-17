@@ -58,8 +58,9 @@ public class MissionService {
         }
 
         int id = missions.findAll().size() + 1;
-        log.debug("Mission créée : {}", new Mission(id, nom, planete, vaisseau, equipage, false));
-        return missions.save(new Mission(id, nom, planete, vaisseau, equipage, false));
+        Mission mission = new Mission(id, nom, planete, vaisseau, equipage, false);
+        log.debug("Mission créée : {}", mission);
+        return missions.save(mission);
     }
 
     public Mission trouverMission(int id) {
