@@ -50,6 +50,7 @@ public class MissionService {
             throw new EquipageTropNombreuxException(vaisseau, equipage.size());
         }
 
+
         for (Mission mission : missions.findAll()) {
             if (mission.vaisseau().id() == vaisseauId) {
                 throw new VaisseauDejaEngageException(vaisseau, mission);
@@ -57,8 +58,8 @@ public class MissionService {
         }
 
         int id = missions.findAll().size() + 1;
-        log.debug("Mission créée : {}", new Mission(id, nom, planete, vaisseau, equipage));
-        return missions.save(new Mission(id, nom, planete, vaisseau, equipage));
+        log.debug("Mission créée : {}", new Mission(id, nom, planete, vaisseau, equipage, false));
+        return missions.save(new Mission(id, nom, planete, vaisseau, equipage, false));
     }
 
     public Mission trouverMission(int id) {
@@ -71,5 +72,11 @@ public class MissionService {
 
     public void supprimerMission(int id) {
         missions.deleteById(id);
+    }
+
+    public Mission terminerMission(int id) {
+        Mission mission = trouverMission(id);
+        Mission missionTerminee = new Mission(mission.id(), mission.nom(), mission.planeteCible(), mission.vaisseau(), mission.equipage(), true);
+        return missions.save(missionTerminee);
     }
 }

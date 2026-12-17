@@ -3,7 +3,7 @@ package com.supdevinci.rebelalliancemissionplanner.model;
 import java.util.List;
 
 // Les règles métier (R1, R2, R3) sont vérifiées par MissionService.
-public record Mission(int id, String nom, Planete planeteCible, Vaisseau vaisseau, List<Personnage> equipage) {
+public record Mission(int id, String nom, Planete planeteCible, Vaisseau vaisseau, List<Personnage> equipage, boolean terminee) {
 
     public Mission {
         if (nom == null || nom.isBlank()) {
