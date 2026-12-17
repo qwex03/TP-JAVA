@@ -12,4 +12,6 @@ public interface MissionRepository {
     Optional<Mission> findById(int id);
 
     Mission save(Mission mission);
+
+    void deleteById(int id);
 }

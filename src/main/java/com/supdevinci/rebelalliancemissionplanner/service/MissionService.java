@@ -59,4 +59,8 @@ public class MissionService {
     public List<Mission> listerMissions() {
         return missions.findAll();
     }
+
+    public void supprimerMission(int id) {
+        missions.deleteById(id);
+    }
 }
