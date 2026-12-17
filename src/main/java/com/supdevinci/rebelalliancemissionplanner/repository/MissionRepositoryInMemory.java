@@ -20,17 +20,17 @@ public class MissionRepositoryInMemory implements MissionRepository {
                     new Vaisseau(10, "Millennium Falcon", 6),
                     List.of(new Personnage(14, "Han Solo"),
                             new Personnage(13, "Chewbacca"),
-                            new Personnage(1, "Luke Skywalker"))),
+                            new Personnage(1, "Luke Skywalker")), false),
             new Mission(2, "Reconnaissance solo",
                     new Planete(1, "Tatooine"),
                     new Vaisseau(12, "X-wing", 0),
-                    List.of(new Personnage(18, "Wedge Antilles"))),
+                    List.of(new Personnage(18, "Wedge Antilles")), false),
             new Mission(3, "Évacuation de la base Echo",
                     new Planete(4, "Hoth"),
                     new Vaisseau(17, "Rebel transport", 90),
                     List.of(new Personnage(5, "Leia Organa"),
                             new Personnage(9, "Biggs Darklighter"),
-                            new Personnage(19, "Jek Tono Porkins")))));
+                            new Personnage(19, "Jek Tono Porkins")), false)));
 
     @Override
     public List<Mission> findAll() {
@@ -51,5 +51,19 @@ public class MissionRepositoryInMemory implements MissionRepository {
     @Override
     public void deleteById(int id) {
         missions.removeIf(m -> m.id() == id);
+    }
+
+    @Override
+    public Mission terminerMission(int id) {
+        Optional<Mission> missionOptional = findById(id);
+        if (missionOptional.isPresent()) {
+            Mission mission = missionOptional.get();
+            Mission missionTerminee = new Mission(mission.id(), mission.nom(), mission.planeteCible(), mission.vaisseau(), mission.equipage(), true);
+            missions.remove(mission);
+            missions.add(missionTerminee);
+            return missionTerminee;
+        } else {
+            throw new IllegalArgumentException("Mission avec l'ID " + id + " introuvable.");
+        }   
     }
 }

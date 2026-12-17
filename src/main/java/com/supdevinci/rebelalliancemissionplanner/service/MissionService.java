@@ -52,7 +52,7 @@ public class MissionService {
 
 
         for (Mission mission : missions.findAll()) {
-            if (mission.vaisseau().id() == vaisseauId) {
+            if (mission.vaisseau().id() == vaisseauId && !mission.terminee()) {
                 throw new VaisseauDejaEngageException(vaisseau, mission);
             }
         }
@@ -75,8 +75,6 @@ public class MissionService {
     }
 
     public Mission terminerMission(int id) {
-        Mission mission = trouverMission(id);
-        Mission missionTerminee = new Mission(mission.id(), mission.nom(), mission.planeteCible(), mission.vaisseau(), mission.equipage(), true);
-        return missions.save(missionTerminee);
+        return missions.terminerMission(id);
     }
 }

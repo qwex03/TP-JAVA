@@ -6,7 +6,7 @@ import java.util.List;
 import com.supdevinci.rebelalliancemissionplanner.model.Mission;
 import com.supdevinci.rebelalliancemissionplanner.model.Personnage;
 
-public record MissionDto(int id, String nom, PlaneteDto planeteCible, VaisseauDto vaisseau, List<PersonnageDto> equipage) {
+public record MissionDto(int id, String nom, PlaneteDto planeteCible, VaisseauDto vaisseau, List<PersonnageDto> equipage, String statut) {
 
     public static MissionDto from(Mission mission) {
         List<PersonnageDto> equipage = new ArrayList<>();
@@ -18,7 +18,8 @@ public record MissionDto(int id, String nom, PlaneteDto planeteCible, VaisseauDt
                 mission.nom(),
                 PlaneteDto.from(mission.planeteCible()),
                 VaisseauDto.from(mission.vaisseau()),
-                equipage);
+                equipage,
+                mission.terminee() ? "Terminée" : "Planifiée");
     }
 
     public record Liste(List<MissionDto> missions) {

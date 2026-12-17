@@ -14,4 +14,6 @@ public interface MissionRepository {
     Mission save(Mission mission);
 
     void deleteById(int id);
+
+    Mission terminerMission(int id);
 }

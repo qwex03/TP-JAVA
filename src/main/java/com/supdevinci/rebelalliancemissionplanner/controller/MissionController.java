@@ -49,4 +49,10 @@ public class MissionController {
                 .body(MissionDto.from(mission));
     }
 
+    @PostMapping("/{id}/terminer")
+    public ResponseEntity<MissionDto> terminer(@PathVariable Integer id) {
+        Mission mission = service.terminerMission(id);
+        return ResponseEntity.ok(MissionDto.from(mission));
+    }
+
 }
