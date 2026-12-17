@@ -4,11 +4,16 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.List;
+import java.util.Optional;
 
 import com.supdevinci.rebelalliancemissionplanner.exception.EquipageTropNombreuxException;
+import com.supdevinci.rebelalliancemissionplanner.exception.MissionDejaTermineeException;
+import com.supdevinci.rebelalliancemissionplanner.exception.RessourceException;
 import com.supdevinci.rebelalliancemissionplanner.exception.RessourceIntrouvableException;
 import com.supdevinci.rebelalliancemissionplanner.exception.VaisseauDejaEngageException;
 import com.supdevinci.rebelalliancemissionplanner.model.Mission;
+import com.supdevinci.rebelalliancemissionplanner.model.StatutMission;
+import com.supdevinci.rebelalliancemissionplanner.model.Vaisseau;
 import com.supdevinci.rebelalliancemissionplanner.repository.MissionRepositoryInMemory;
 import com.supdevinci.rebelalliancemissionplanner.repository.PersonnageRepositoryInMemory;
 import com.supdevinci.rebelalliancemissionplanner.repository.PlaneteRepositoryInMemory;
@@ -79,7 +84,19 @@ class MissionServiceTest {
         Mission mission = service.creerMission("Après", 1, 10, List.of(14));
 
         assertEquals(10, mission.vaisseau().id());
-        assertEquals(false, mission.terminee());
+        assertEquals(StatutMission.PLANIFIEE, mission.statut());
+    }
+
+    @Test
+    void terminerUneMissionDejaTermineeEstRefuse() {
+        service.terminerMission(1);
+
+        assertThrows(MissionDejaTermineeException.class, () -> service.terminerMission(1));
+    }
+
+    @Test
+    void terminerUneMissionIntrouvableEstRefuse() {
+        assertThrows(RessourceIntrouvableException.class, () -> service.terminerMission(999));
     }
 
     @Test
@@ -88,5 +105,35 @@ class MissionServiceTest {
         Mission mission = service.creerMission("Attaque", 1, 12, List.of(1));
  
         assertEquals(1, mission.equipage().size());
+    }
+
+    @Test
+    void pasPlusDeQuatreMissionsEnCours() {
+        VaisseauRepositoryInMemory vaisseauxAvecYWing = new VaisseauRepositoryInMemory() {
+            @Override
+            public Optional<Vaisseau> findById(int id) {
+                return id == 99 ? Optional.of(new Vaisseau(99, "Y-wing", 1)) : super.findById(id);
+            }
+        };
+        MissionService serviceTest = new MissionService(
+                new MissionRepositoryInMemory(),
+                new PlaneteRepositoryInMemory(),
+                vaisseauxAvecYWing,
+                new PersonnageRepositoryInMemory());
+
+        serviceTest.creerMission("Quatrième", 1, 9, List.of(14));
+
+        assertThrows(RessourceException.class,
+                () -> serviceTest.creerMission("Cinquième", 1, 99, List.of(1)));
+    }
+
+    @Test
+    void missionTermineeLibereUnePlace() {
+        service.creerMission("Quatrième", 1, 9, List.of(14));
+        service.terminerMission(1);
+
+        Mission mission = service.creerMission("Cinquième", 1, 10, List.of(14));
+
+        assertEquals(10, mission.vaisseau().id());
     }
 }

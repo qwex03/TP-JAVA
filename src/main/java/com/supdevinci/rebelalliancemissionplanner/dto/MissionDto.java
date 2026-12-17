@@ -19,7 +19,7 @@ public record MissionDto(int id, String nom, PlaneteDto planeteCible, VaisseauDt
                 PlaneteDto.from(mission.planeteCible()),
                 VaisseauDto.from(mission.vaisseau()),
                 equipage,
-                mission.terminee() ? "Terminée" : "Planifiée");
+                mission.statut().libelle());
     }
 
     public record Liste(List<MissionDto> missions) {

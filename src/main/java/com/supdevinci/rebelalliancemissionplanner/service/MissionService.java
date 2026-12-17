@@ -4,11 +4,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.supdevinci.rebelalliancemissionplanner.exception.EquipageTropNombreuxException;
+import com.supdevinci.rebelalliancemissionplanner.exception.MissionDejaTermineeException;
+import com.supdevinci.rebelalliancemissionplanner.exception.RessourceException;
 import com.supdevinci.rebelalliancemissionplanner.exception.RessourceIntrouvableException;
 import com.supdevinci.rebelalliancemissionplanner.exception.VaisseauDejaEngageException;
 import com.supdevinci.rebelalliancemissionplanner.model.Mission;
 import com.supdevinci.rebelalliancemissionplanner.model.Personnage;
 import com.supdevinci.rebelalliancemissionplanner.model.Planete;
+import com.supdevinci.rebelalliancemissionplanner.model.StatutMission;
 import com.supdevinci.rebelalliancemissionplanner.model.Vaisseau;
 import com.supdevinci.rebelalliancemissionplanner.repository.MissionRepository;
 import com.supdevinci.rebelalliancemissionplanner.repository.PersonnageRepository;
@@ -28,6 +31,8 @@ public class MissionService {
     private final PlaneteRepository planetes;
     private final VaisseauRepository vaisseaux;
     private final PersonnageRepository personnages;
+
+    public static final int MAX_MISSIONS_EN_COURS = 4;
 
     public MissionService(MissionRepository missions, PlaneteRepository planetes, VaisseauRepository vaisseaux, PersonnageRepository personnages) {
         this.missions = missions;
@@ -50,15 +55,20 @@ public class MissionService {
             throw new EquipageTropNombreuxException(vaisseau, equipage.size());
         }
 
-
         for (Mission mission : missions.findAll()) {
-            if (mission.vaisseau().id() == vaisseauId && !mission.terminee()) {
+            if (mission.vaisseau().id() == vaisseauId && mission.statut().estActive()) {
                 throw new VaisseauDejaEngageException(vaisseau, mission);
             }
         }
 
+        long missionsEnCours = missions.findAll().stream().filter(m -> m.statut().estActive()).count();
+        if (missionsEnCours >= MAX_MISSIONS_EN_COURS) {
+            log.warn("Trop de missions en cours : {} (max {})", missionsEnCours, MAX_MISSIONS_EN_COURS);
+            throw new RessourceException(MAX_MISSIONS_EN_COURS);
+        }
+
         int id = missions.findAll().size() + 1;
-        Mission mission = new Mission(id, nom, planete, vaisseau, equipage, false);
+        Mission mission = new Mission(id, nom, planete, vaisseau, equipage, StatutMission.PLANIFIEE);
         log.debug("Mission créée : {}", mission);
         return missions.save(mission);
     }
@@ -76,6 +86,10 @@ public class MissionService {
     }
 
     public Mission terminerMission(int id) {
+        Mission mission = trouverMission(id);
+        if (!mission.statut().estActive()) {
+            throw new MissionDejaTermineeException(mission);
+        }
         return missions.terminerMission(id);
     }
 }

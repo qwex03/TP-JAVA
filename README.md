@@ -45,6 +45,16 @@ Avec un tableau JSON nu ([ {...}, {...} ]), il n'y aurait aucune place pour ces 
 
 soit changer la structure de la réponse (tableau → objet). C'est un breaking change : tous les clients qui font response.forEach(...) ou response[0] cassent ;
 
+
+Pourquoi 409 pour un vaisseau déjà engagé, et 422 pour un équipage trop nombreux ?
+
+- 409 Conflict : la requête est valide, mais elle entre en conflit avec l'état actuel du serveur (le vaisseau est déjà utilisé). Elle pourra réussir plus tard, quand la mission en cours sera terminée.
+- 422 Unprocessable Content : la requête est bien formée, mais son contenu ne respecte pas une règle métier (trop de membres pour le vaisseau). Elle échouera toujours tant que le client ne la corrige pas.
+
+Pourquoi une action « terminer » plutôt qu'une modification du statut par le client ?
+
+C'est le serveur qui contrôle le changement de statut. Il n'autorise que le passage « en cours → terminée » et refuse de terminer une mission déjà terminée (409). Si le client pouvait modifier le statut librement, il pourrait faire des changements incohérents, comme remettre une mission terminée en cours.
+
 ## Routes de l'API
 
 Toutes les routes sont préfixées par `/api` et échangent du JSON. Par défaut, le serveur écoute sur `http://localhost:8080`.
