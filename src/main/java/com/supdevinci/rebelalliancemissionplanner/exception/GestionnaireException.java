@@ -19,4 +19,16 @@ public class GestionnaireException {
         return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, e.getMessage());        
     }
 
+    @ExceptionHandler(VaisseauDejaEngageException.class)
+    public ProblemDetail vaisseauDejaEngage(VaisseauDejaEngageException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, e.getMessage());
+    }
+
+    @ExceptionHandler(EquipageTropNombreuxException.class)
+    public ProblemDetail tropNombreux(EquipageTropNombreuxException e) {
+        ProblemDetail probleme = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, e.getMessage());
+        probleme.setTitle("Équipage trop nombreux");
+        return probleme;
+    }
+
 }
