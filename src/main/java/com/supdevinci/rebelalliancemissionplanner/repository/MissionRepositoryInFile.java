@@ -12,6 +12,7 @@ import tools.jackson.databind.json.JsonMapper;
 import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Repository;
 import java.io.File;
+import java.nio.file.Files;
 
 
 @Repository
@@ -23,11 +24,30 @@ public class MissionRepositoryInFile implements MissionRepository {
     
     public MissionRepositoryInFile(JsonMapper mapper) {
         this.mapper = mapper;
+        initialiserFichier();
+    }
+
+    private void initialiserFichier() {
+        if (MISSIONS_FILE.exists()) {
+            return;
+        }
+        try {
+            File dossier = MISSIONS_FILE.getParentFile();
+            if (dossier != null) {
+                Files.createDirectories(dossier.toPath());
+            }
+            mapper.writeValue(MISSIONS_FILE, new ArrayList<Mission>());
+        } catch (Exception e) {
+            throw new IllegalStateException("Impossible de créer le fichier " + MISSIONS_FILE.getPath(), e);
+        }
     }
 
     @Override
     public List<Mission> findAll() {
         List<Mission> missions = new ArrayList<>();
+        if (!MISSIONS_FILE.exists()) {
+            return missions;
+        }
         try {
             missions = new ArrayList<>(List.of(mapper.readValue(MISSIONS_FILE, Mission[].class)));
         } catch (Exception e) {
