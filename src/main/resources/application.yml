@@ -8,3 +8,8 @@ server:
 stockage:
   type: file   # file | memory
   chemin: data/missions.json
+
+swapi:
+  actif: true  
+  url: https://swapi.dev/api/starships/
+  delay: 6000

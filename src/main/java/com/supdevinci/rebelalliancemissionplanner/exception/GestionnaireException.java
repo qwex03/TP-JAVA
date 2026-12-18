@@ -19,6 +19,12 @@ public class GestionnaireException extends ResponseEntityExceptionHandler {
         return probleme(HttpStatus.NOT_FOUND, "Ressource introuvable", e);
     }
 
+    @ExceptionHandler(SwapiIndisponibleException.class)
+    public ProblemDetail swapiIndisponible(SwapiIndisponibleException e) {
+        log.error("SWAPI indisponible : {}", e.getMessage(), e);
+        return probleme(HttpStatus.SERVICE_UNAVAILABLE, "Service SWAPI indisponible", e);
+    }
+
     @ExceptionHandler(VaisseauDejaEngageException.class)
     public ProblemDetail vaisseauDejaEngage(VaisseauDejaEngageException e) {
         return probleme(HttpStatus.CONFLICT, "Vaisseau déjà engagé", e);

@@ -55,6 +55,25 @@ Pourquoi une action « terminer » plutôt qu'une modification du statut par le 
 
 C'est le serveur qui contrôle le changement de statut. Il n'autorise que le passage « en cours → terminée » et refuse de terminer une mission déjà terminée (409). Si le client pouvait modifier le statut librement, il pourrait faire des changements incohérents, comme remettre une mission terminée en cours.
 
+Où se fait la conversion ?
+Dans `VaisseauRepositorySwapi`, avec la méthode privée `versVaisseau(StarshipDto)`.
+C'est elle qui transforme la réponse SWAPI en `Vaisseau`. Elle récupère l'id
+depuis l'URL et transforme `cargo_capacity` (une chaîne comme "1,000") en entier.
+La conversion reste dans le repository, donc le service et le contrôleur ne voient
+jamais le format SWAPI.
+
+Objets distincts ?
+Oui. `VaisseauPageDto` et `StarshipDto` reprennent la structure JSON de SWAPI
+(pagination, noms des champs, valeurs sous forme de chaînes). `Vaisseau` est notre
+modèle métier. Si SWAPI change son format, seuls les DTO et la conversion sont
+à modifier.
+
+Et si les vaisseaux venaient d'un fichier local ?
+Il suffirait de créer une autre implémentation de `VaisseauRepository`
+(par ex. `VaisseauRepositoryInFile`) qui lit le fichier et renvoie des `Vaisseau`.
+On l'activerait par configuration, comme `swapi.actif` aujourd'hui avec
+`@ConditionalOnProperty`. 
+
 ## Routes de l'API
 
 Toutes les routes sont préfixées par `/api` et échangent du JSON. Par défaut, le serveur écoute sur `http://localhost:8080`.
