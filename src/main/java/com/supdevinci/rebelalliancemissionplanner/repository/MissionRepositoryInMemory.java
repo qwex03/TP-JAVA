@@ -10,9 +10,11 @@ import com.supdevinci.rebelalliancemissionplanner.model.Planete;
 import com.supdevinci.rebelalliancemissionplanner.model.StatutMission;
 import com.supdevinci.rebelalliancemissionplanner.model.Vaisseau;
 
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 
 @Repository
+@ConditionalOnProperty(name = "stockage.type", havingValue = "memory", matchIfMissing = true)
 public class MissionRepositoryInMemory implements MissionRepository {
 
     private final List<Mission> missions = new ArrayList<>(List.of(

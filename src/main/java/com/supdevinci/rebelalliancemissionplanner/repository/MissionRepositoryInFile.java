@@ -9,51 +9,53 @@ import com.supdevinci.rebelalliancemissionplanner.model.StatutMission;
 
 import tools.jackson.databind.json.JsonMapper;
 
-import org.springframework.context.annotation.Primary;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 import java.io.File;
 import java.nio.file.Files;
 
 
 @Repository
-@Primary
+@ConditionalOnProperty(name = "stockage.type", havingValue = "file")
 public class MissionRepositoryInFile implements MissionRepository {
-    
+
     private final JsonMapper mapper;
-    private static final File MISSIONS_FILE = new File("data/missions.json");
-    
-    public MissionRepositoryInFile(JsonMapper mapper) {
+    private final File missionsFile;
+
+    public MissionRepositoryInFile(JsonMapper mapper,
+                                   @Value("${stockage.chemin:data/missions.json}") String chemin) {
         this.mapper = mapper;
+        this.missionsFile = new File(chemin);
         initialiserFichier();
     }
 
     private void initialiserFichier() {
-        if (MISSIONS_FILE.exists()) {
+        if (missionsFile.exists()) {
             return;
         }
         try {
-            File dossier = MISSIONS_FILE.getParentFile();
+            File dossier = missionsFile.getParentFile();
             if (dossier != null) {
                 Files.createDirectories(dossier.toPath());
             }
-            mapper.writeValue(MISSIONS_FILE, new ArrayList<Mission>());
+            mapper.writeValue(missionsFile, new ArrayList<Mission>());
         } catch (Exception e) {
-            throw new IllegalStateException("Impossible de créer le fichier " + MISSIONS_FILE.getPath(), e);
+            throw new IllegalStateException("Impossible de créer le fichier " + missionsFile.getPath(), e);
         }
     }
 
     @Override
     public List<Mission> findAll() {
-        List<Mission> missions = new ArrayList<>();
-        if (!MISSIONS_FILE.exists()) {
-            return missions;
+        if (!missionsFile.exists()) {
+            return new ArrayList<>();
         }
         try {
-            missions = new ArrayList<>(List.of(mapper.readValue(MISSIONS_FILE, Mission[].class)));
+            return new ArrayList<>(List.of(mapper.readValue(missionsFile, Mission[].class)));
         } catch (Exception e) {
-            e.printStackTrace();
+            // On ne renvoie surtout pas une liste vide : sinon le prochain save() écraserait le fichier.
+            throw new IllegalStateException("Impossible de lire le fichier " + missionsFile.getPath(), e);
         }
-        return missions;
     }
 
     @Override
@@ -66,7 +68,7 @@ public class MissionRepositoryInFile implements MissionRepository {
         List<Mission> missions = findAll();
         missions.add(mission);
         try {
-            mapper.writeValue(MISSIONS_FILE, missions);
+            mapper.writeValue(missionsFile, missions);
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -78,7 +80,7 @@ public class MissionRepositoryInFile implements MissionRepository {
         List<Mission> missions = findAll();
         missions.removeIf(m -> m.id() == id);
         try {
-            mapper.writeValue(MISSIONS_FILE, missions);
+            mapper.writeValue(missionsFile, missions);
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -94,7 +96,7 @@ public class MissionRepositoryInFile implements MissionRepository {
             missions.remove(mission);
             missions.add(missionTerminee);
             try {
-                mapper.writeValue(MISSIONS_FILE, missions);
+                mapper.writeValue(missionsFile, missions);
             } catch (Exception e) {
                 e.printStackTrace();
             }

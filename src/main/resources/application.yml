@@ -6,5 +6,5 @@ server:
   port: 8080
 
 stockage:
-  type: file 
+  type: file   # file | memory
   chemin: data/missions.json
