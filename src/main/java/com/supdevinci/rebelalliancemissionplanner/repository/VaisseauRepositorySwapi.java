@@ -4,7 +4,8 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
@@ -20,6 +21,8 @@ import com.supdevinci.rebelalliancemissionplanner.model.Vaisseau;
 @Repository
 @ConditionalOnProperty(name = "swapi.actif", havingValue = "true")
 public class VaisseauRepositorySwapi implements VaisseauRepository {
+
+    private static final Logger log = LoggerFactory.getLogger(VaisseauRepositorySwapi.class);
 
     private final RestClient client;
     private final String url;
@@ -78,7 +81,7 @@ public class VaisseauRepositorySwapi implements VaisseauRepository {
         try {
             return (int) Math.min(Long.parseLong(chiffres), Integer.MAX_VALUE);
         } catch (NumberFormatException e) {
-            // SWAPI renvoie parfois "unknown" ou "n/a" : on considère 0 passager
+            log.warn("Capacité passagers illisible '{}', 0 retenu", passagers);
             return 0;
         }
     }
