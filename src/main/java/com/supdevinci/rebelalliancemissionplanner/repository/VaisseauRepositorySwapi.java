@@ -67,18 +67,19 @@ public class VaisseauRepositorySwapi implements VaisseauRepository {
     }
 
     private static Vaisseau versVaisseau(StarshipDto dto) {
-        return new Vaisseau(extraireId(dto.url()), dto.name(), extraireCapacite(dto.cargoCapacity()));
+        return new Vaisseau(extraireId(dto.url()), dto.name(), extraireCapacite(dto.passengers()));
     }
 
-    private static int extraireCapacite(String cargoCapacity) {
-        if (cargoCapacity == null) {
+    private static int extraireCapacite(String passagers) {
+        if (passagers == null) {
             return 0;
         }
-        String chiffres = cargoCapacity.replace(",", "").trim();
+        String chiffres = passagers.replace(",", "").trim();
         try {
             return (int) Math.min(Long.parseLong(chiffres), Integer.MAX_VALUE);
         } catch (NumberFormatException e) {
-            throw new IllegalArgumentException("Il y a un soucis lors de la ré", e);
+            // SWAPI renvoie parfois "unknown" ou "n/a" : on considère 0 passager
+            return 0;
         }
     }
 

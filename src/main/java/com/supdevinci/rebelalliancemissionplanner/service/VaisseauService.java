@@ -1,9 +1,9 @@
 package com.supdevinci.rebelalliancemissionplanner.service;
 
 import java.util.List;
-import java.util.Optional;
 
 import org.springframework.stereotype.Service;
+import com.supdevinci.rebelalliancemissionplanner.exception.RessourceIntrouvableException;
 import com.supdevinci.rebelalliancemissionplanner.model.Vaisseau;
 import com.supdevinci.rebelalliancemissionplanner.repository.VaisseauRepository;
 
@@ -17,8 +17,8 @@ public class VaisseauService {
         this.vaisseaux = vaisseaux;
     }
 
-    public Optional<Vaisseau> trouverVaisseau(int id) {
-        return vaisseaux.findById(id);
+    public Vaisseau trouverVaisseau(int id) {
+        return vaisseaux.findById(id).orElseThrow(() -> new RessourceIntrouvableException("vaisseau", id));
     }
 
     public List<Vaisseau> listerVaisseaux() {

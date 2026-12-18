@@ -11,7 +11,6 @@ import com.supdevinci.rebelalliancemissionplanner.service.VaisseauService;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/vaisseaux")
@@ -33,8 +32,8 @@ public class VaisseauController {
     }
 
     @GetMapping("/{id}")
-    public Optional<VaisseauDto> detail(@PathVariable Integer id) {
-        return service.trouverVaisseau(id).map(VaisseauDto::from);
+    public VaisseauDto detail(@PathVariable Integer id) {
+        return VaisseauDto.from(service.trouverVaisseau(id));
     }
 
 }
